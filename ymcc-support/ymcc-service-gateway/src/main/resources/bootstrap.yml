@@ -1,0 +1,17 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  profiles:
+    active: dev
+  application:
+    name: service-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8858 #注册中心
+      config:
+        server-addr: localhost:8858 #配置中心
+        file-extension: yaml #配置文件格式
+        prefix: application-gateway #配置前缀 ，默认使用sring.application.name
+        group: DEFAULT_GROUP
+        namespace: 8b901ec4-87e0-4728-84bc-b62ffcd801dc

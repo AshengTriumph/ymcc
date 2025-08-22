@@ -1,0 +1,17 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  profiles:
+    active: dev
+  application:
+    name: service-system
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8858 #注册中心
+      config:
+        server-addr: localhost:8858 #配置中心
+        file-extension: yaml #配置文件格式
+        prefix: application-system #配置前缀 ，默认使用sring.application.name
+        group: DEFAULT_GROUP
+        namespace: 182a3b95-3143-464e-ad4c-097f66c0d0b0

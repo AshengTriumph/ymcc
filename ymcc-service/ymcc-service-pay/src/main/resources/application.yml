@@ -1,0 +1,52 @@
+server:
+  port: 10100
+spring:
+  redis:
+    database: 0
+    host: 127.0.0.1
+    port: 6380
+    password: 123456
+    jedis:
+      pool:
+        max-wait: 2000ms
+        min-idle: 2
+        max-idle: 8
+  application:
+    name: service-pay #服务名
+  datasource:
+    url: jdbc:mysql:///ymcc-pay?serverTimezone=UTC
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8858
+  main:
+    allow-bean-definition-overriding: true
+
+# 添加 Feign 超时配置
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000    # 连接超时时间(毫秒)
+        readTimeout: 10000      # 读取超时时间(毫秒)
+mybatis-plus:
+  mapper-locations: classpath:cn/cgs/ymcc/mapper/*Mapper.xml
+  configuration: #mybatis-plus日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+rocketmq:
+  name-server: 127.0.0.1:9876
+  #生产者配置
+  producer:
+    #生产者组名字
+    group: service-pay-producer
+    # 消息最大长度 默认 1024 * 4 (4M)
+    max-message-size: 4096
+    # 发送消息超时时间，默认 3000
+    send-message-timeout: 3000
+    # 发送消息失败重试次数，默认2
+    retry-times-when-send-failed: 2
+    retry-times-when-send-async-failed: 2
