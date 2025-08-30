@@ -11,5 +11,12 @@
         <result column="menu_id" property="menuId" />
         <result column="sn" property="sn" />
     </resultMap>
+    <select id="queryPermissionByLoginId" resultType="cn.cgs.ymcc.domain.Permission">
+        select p.*
+        from t_login_role lr
+        join t_role_permission rp on lr.role_id = rp.role_id
+        join t_permission p on rp.permission_id = p.id
+        where lr.login_id = #{id}
+    </select>
 
 </mapper>

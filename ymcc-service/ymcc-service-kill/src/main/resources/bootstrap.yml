@@ -1,0 +1,17 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  profiles:
+    active: dev
+  application:
+    name: service-kill
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8858 #注册中心
+      config:
+        server-addr: localhost:8858 #配置中心
+        file-extension: yaml #配置文件格式
+        prefix: application-kill #配置前缀 ，默认使用sring.application.name
+        group: DEFAULT_GROUP
+        namespace: cee77672-9403-4a0b-92d7-d79a8ad1a898

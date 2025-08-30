@@ -1,5 +1,6 @@
 package cn.cgs.ymcc.web.controller;
 
+import cn.cgs.ymcc.dto.KillPlaceOrderDto;
 import cn.cgs.ymcc.dto.PlaceOrderDto;
 import cn.cgs.ymcc.dto.UpdateOrderStatusDto;
 import cn.cgs.ymcc.service.ICourseOrderService;
@@ -17,6 +18,17 @@ public class CourseOrderController {
 
     @Autowired
     public ICourseOrderService courseOrderService;
+
+
+
+    /**
+     * 秒杀下单
+     */
+    @PostMapping("/killPlaceOrder")
+    public JSONResult killPlaceOrder(@RequestBody KillPlaceOrderDto killPlaceOrderDto){
+        String orderNo = courseOrderService.killPlaceOrder(killPlaceOrderDto);
+        return JSONResult.success(orderNo);
+    }
 
 
     /**

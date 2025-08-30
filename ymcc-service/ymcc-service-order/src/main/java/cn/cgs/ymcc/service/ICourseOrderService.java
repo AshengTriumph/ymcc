@@ -1,6 +1,7 @@
 package cn.cgs.ymcc.service;
 
 import cn.cgs.ymcc.domain.CourseOrder;
+import cn.cgs.ymcc.dto.KillPlaceOrderDto;
 import cn.cgs.ymcc.dto.PlaceOrderDto;
 import cn.cgs.ymcc.dto.UpdateOrderStatusDto;
 import com.baomidou.mybatisplus.service.IService;
@@ -33,4 +34,11 @@ public interface ICourseOrderService extends IService<CourseOrder> {
      * @param updateOrderStatusDto
      */
     void updateOrderStatus(UpdateOrderStatusDto updateOrderStatusDto);
+
+    /**
+     * 秒杀下单
+     * @param killPlaceOrderDto
+     * @return
+     */
+    String killPlaceOrder(KillPlaceOrderDto killPlaceOrderDto);
 }

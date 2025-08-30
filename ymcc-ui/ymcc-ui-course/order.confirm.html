@@ -533,168 +533,171 @@
 
 
 		<script type="application/javascript">
-			new Vue({
-				el:"#myBody",
-				data(){
-					return {
-						courses:[],
-						totalAmount:0,
-						orderNo:"",
-						orderForm:{
-							courseIds:[],
-							payType:"1",
-							type:0,	//0代表普通订单，1代表秒杀订单
-							token:"",
-						}
-					}
-				},
-				methods:{
-					//下单方法
-					submitOrder(){
-						var _this = this;
-
-						if(_this.orderForm.courseIds){
-							$("#submitBtn").attr("disabled",true);
-							$("#submitBtn").html("正在下单...");
-							let URI = "placeOrder";
-							let param = {};
-
-							//秒杀下单
-							if(_this.orderNo && _this.orderForm.type && _this.orderForm.type == 1){
-								//秒杀请求
-								URI = "killPlaceOrder";
-								param = {
-									payType:_this.orderForm.payType,
-									orderNo:_this.orderNo
-								}
-							}else{
-								param = _this.orderForm;
+			$(document).ready(function(){
+				new Vue({
+					el:"#myBody",
+					data(){
+						return {
+							courses:[],
+							totalAmount:0,
+							orderNo:"",
+							orderForm:{
+								courseIds:[],
+								payType:"1",
+								type:0,	//0代表普通订单，1代表秒杀订单
+								token:"",
 							}
+						}
+					},
+					methods:{
+						//下单方法
+						submitOrder(){
+							var _this = this;
 
-							//公共参数
-							param["token"] = _this.orderForm.token;
+							if(_this.orderForm.courseIds.length>0){
+								$("#submitBtn").attr("disabled",true);
+								$("#submitBtn").html("正在下单...");
+								let URI = "placeOrder";
+								let param = {};
 
-							//普通请求
-							_this.$http.post("/order/courseOrder/"+URI,param).then(res=>{
-								if(res.data.success){
-									_this.toPay(res.data.data); // jsonResult:  data
-
-									//是否从购物车跳转过来,删除购物车
-									let fromPage = api.getQueryVariable("from");
-									if(fromPage == 'cart'){
-										_this.$http.post("/cart/courseCart/remove/",_this.orderForm.courseIds).then(res=>{
-										})
+								//秒杀下单
+								if(_this.orderNo && _this.orderForm.type && _this.orderForm.type == 1){
+									//秒杀请求
+									URI = "killPlaceOrder";
+									param = {
+										payType:_this.orderForm.payType,
+										orderNo:_this.orderNo
 									}
 								}else{
-									$.alert(res.data.message);
-									$("#submitBtn").attr("disabled",false);
-									$("#submitBtn").html("提交订单");
+									param = _this.orderForm;
 								}
-							}).catch(error => {
-								$.alert("下单失败["+error.message+"]");
-								$("#submitBtn").attr("disabled",false);
-								$("#submitBtn").html("提交订单");
-							})
-						}
 
-					},
-					toPay(orderNo){ // 订单编号
-						var _this = this;
-						var interval = window.setInterval(function () {
-							if(orderNo){
-								var param = {
-									orderNo:orderNo,
-									payType: _this.orderForm.payType,
-									//支付完成跳转地址
-									callUrl : "http://localhost:80/detail.html?courseId="+_this.orderForm.courseIds[0]
-								};
-								//TODO : 根据订单号去查询一下支付单号了没有，如果没有好，再延迟3s中，再次查询一下。
-								_this.$http.get("/pay/pay/checkPayOrder/"+orderNo).then(res=>{
+								//公共参数
+								param["token"] = _this.orderForm.token;
+
+								//普通请求
+								_this.$http.post("/order/courseOrder/"+URI,param).then(res=>{
 									if(res.data.success){
-										//关闭定时方法
-										window.clearInterval(interval);
-										_this.$http.post("/pay/pay/apply",param).then(res=>{
-											if(res.data.success){
-												document.write(res.data.data); //html
-											}else{
-												$.alert(res.data.message);
-												$("#submitBtn").attr("disabled",false);
-												$("#submitBtn").html("提交订单");
-											}
-										}).catch(error => {
-											$.alert("支付申请失败["+error.message+"]");
-											$("#submitBtn").attr("disabled",false);
-											$("#submitBtn").html("提交订单");
-										})
+										_this.toPay(res.data.data); // jsonResult:  data
+
+										//是否从购物车跳转过来,删除购物车
+										let fromPage = api.getQueryVariable("from");
+										if(fromPage == 'cart'){
+											_this.$http.post("/cart/courseCart/remove/",_this.orderForm.courseIds).then(res=>{
+											})
+										}
+									}else{
+										$.alert(res.data.message);
+										$("#submitBtn").attr("disabled",false);
+										$("#submitBtn").html("提交订单");
 									}
 								}).catch(error => {
-
+									$.alert("下单失败["+error.message+"]");
+									$("#submitBtn").attr("disabled",false);
+									$("#submitBtn").html("提交订单");
 								})
 							}
-						},1000);
+
+						},
+						toPay(orderNo){ // 订单编号
+							var _this = this;
+							var interval = window.setInterval(function () {
+								if(orderNo){
+									var param = {
+										orderNo:orderNo,
+										payType: _this.orderForm.payType,
+										//支付完成跳转地址
+										callUrl : "http://localhost:80/detail.html?courseId="+_this.orderForm.courseIds[0]
+									};
+									//TODO : 根据订单号去查询一下支付单号了没有，如果没有好，再延迟3s中，再次查询一下。
+									_this.$http.get("/pay/pay/checkPayOrder/"+orderNo).then(res=>{
+										if(res.data.success){
+											//关闭定时方法
+											window.clearInterval(interval);
+											_this.$http.post("/pay/pay/apply",param).then(res=>{
+												if(res.data.success){
+													document.write(res.data.data); //html
+												}else{
+													$.alert(res.data.message);
+													$("#submitBtn").attr("disabled",false);
+													$("#submitBtn").html("提交订单");
+												}
+											}).catch(error => {
+												$.alert("支付申请失败["+error.message+"]");
+												$("#submitBtn").attr("disabled",false);
+												$("#submitBtn").html("提交订单");
+											})
+										}
+									}).catch(error => {
+
+									})
+								}
+							},1000);
+
+						},
+						getCourse(){
+							if(this.orderForm.courseIds){
+								console.log(this.orderForm.courseIds);
+								//发送请求到后台获取数据
+								this.$http.get("course/course/info/"+this.orderForm.courseIds).then(res=>{
+									let {success ,data,message} = res.data;
+									if(success){
+										this.courses = data.courseInfos;
+										this.totalAmount = data.totalAmount;
+									}else{
+										$.alert("订单数据加载失败["+message+"]");
+									}
+
+								}).catch(error => {
+									$.alert("订单数据加载失败["+error.message+"]");
+								})
+							}
+						}
 
 					},
-					getCourse(){
-						if(this.orderForm.courseIds){
-							console.log(this.orderForm.courseIds);
-							//发送请求到后台获取数据
-							this.$http.get("course/course/info/"+this.orderForm.courseIds).then(res=>{
-								let {success ,data,message} = res.data;
-								if(success){
-									this.courses = data.courseInfos;
-									this.totalAmount = data.totalAmount;
-								}else{
-									$.alert("订单数据加载失败["+message+"]");
-								}
+					mounted(){
 
-							}).catch(error => {
-								$.alert("订单数据加载失败["+error.message+"]");
-							})
+						//处理防重复Token======================================================
+						let token = api.getQueryVariable("token");  // 从请求地址获取token的。
+						if(!token){
+							$.alert("非法请求，请重新购买");
+							window.location.href="/index.html";
+							return;
 						}
-					}
+						this.orderForm.token = token;
 
-				},
-				mounted(){
-
-					//处理防重复Token======================================================
-					let token = api.getQueryVariable("token");  // 从请求地址获取token的。
-					if(!token){
-						$.alert("非法请求，请重新购买");
-						window.location.href="/index.html";
-						return;
-					}
-					this.orderForm.token = token;
-
-					//处理课程ID======================================================
-					let courseId = api.getQueryVariable("courseId");
-					if(!courseId){
-						$.alert("非法请求，请重新购买");
-						window.location.href="/index.html";
-						return;
-					}
-					//多课程下单======================================================
-					if(courseId.indexOf(",")){
-						let courseIds = courseId.split(",");
-						for (let i = 0 ;  courseIds.length > i ; i++){
-							this.orderForm.courseIds.push(courseIds[i]) ;
+						//处理课程ID======================================================
+						let courseId = api.getQueryVariable("courseId");
+						if(!courseId){
+							$.alert("非法请求，请重新购买");
+							window.location.href="/index.html";
+							return;
 						}
-					}else{
-						this.orderForm.courseIds.push(courseId) ;
-					}
-					//处理type，秒杀是1===============================================
-					let type = api.getQueryVariable("type");
-					//订单号，秒杀才有订单号
-					let orderNo = api.getQueryVariable("orderNo");
-					if(type && orderNo){
-						this.orderForm.type = parseInt(type);
-						this.orderNo = orderNo;
-					}
+						//多课程下单======================================================
+						if(courseId.indexOf(",")){
+							let courseIds = courseId.split(",");
+							for (let i = 0 ;  courseIds.length > i ; i++){
+								this.orderForm.courseIds.push(courseIds[i]) ;
+							}
+						}else{
+							this.orderForm.courseIds.push(courseId) ;
+						}
+						//处理type，秒杀是1===============================================
+						let type = api.getQueryVariable("type");
+						//订单号，秒杀才有订单号
+						let orderNo = api.getQueryVariable("orderNo");
+						if(type && orderNo){
+							this.orderForm.type = parseInt(type);
+							this.orderNo = orderNo;
+						}
 
-					//加载初始化数据======================================================
-					this.getCourse();
+						//加载初始化数据======================================================
+						this.getCourse();
 
-				}
+					}
+				});
 			});
+
 
 
 		</script>

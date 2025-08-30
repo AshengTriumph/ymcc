@@ -5,10 +5,7 @@ import cn.cgs.ymcc.constants.BusinessConstants;
 import cn.cgs.ymcc.domain.CourseOrder;
 import cn.cgs.ymcc.domain.CourseOrderItem;
 import cn.cgs.ymcc.domain.PayOrder;
-import cn.cgs.ymcc.dto.CourseDto;
-import cn.cgs.ymcc.dto.CourseInfoDto;
-import cn.cgs.ymcc.dto.PlaceOrderDto;
-import cn.cgs.ymcc.dto.UpdateOrderStatusDto;
+import cn.cgs.ymcc.dto.*;
 import cn.cgs.ymcc.exception.GlobalException;
 import cn.cgs.ymcc.mapper.CourseOrderMapper;
 import cn.cgs.ymcc.result.JSONResult;
@@ -200,5 +197,18 @@ public class CourseOrderServiceImpl extends ServiceImpl<CourseOrderMapper, Cours
 
         courseOrderMapper.updateOrderStatus(updateOrderStatusDto);
 
+    }
+
+    @Override
+    public String killPlaceOrder(KillPlaceOrderDto killPlaceOrderDto) {
+        //1.校验
+        //2.token 校验
+        //3.从Redis中查询预售订单
+        //4.生成订单和订单明细表 支付单对象
+        //5.发送事务消息
+        //6.发送延迟消息
+        // 7.删除Redis中的token
+        //8.从Redis中删除预创订单
+        return null;
     }
 }

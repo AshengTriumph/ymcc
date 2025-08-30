@@ -23,16 +23,24 @@
 			</el-table-column>
 			<el-table-column prop="name" label="活动名" width="200" >
 			</el-table-column>
-			<el-table-column prop="beginTimeStr" label="开始时间" sortable>
+			<el-table-column prop="beginTime" label="开始时间" sortable>
+        <template scope="scope">
+          <span>{{ formatDateTime(scope.row.beginTime, 'datetime') }}</span>
+				</template>
 			</el-table-column>
-			<el-table-column prop="endTimeStr" label="结束时间" >
+			<el-table-column prop="endTime" label="结束时间" >
+        <template scope="scope">
+          <span>{{ formatDateTime(scope.row.endTime, 'datetime') }}</span>
+        </template>
 			</el-table-column>
 			<el-table-column prop="timeStr" label="时间段" >
 			</el-table-column>
 			<el-table-column prop="killStatus" label="状态" :formatter="formatStatus" sortable width="80">
 			</el-table-column>
-			<el-table-column label="操作" width="200">
+			<el-table-column label="操作" width="400">
 				<template scope="scope">
+          <el-button size="small" @click="publish( scope.row.id)" icon="el-icon-edit" type="primary">发布</el-button>
+          <el-button size="small" type="danger" @click="cancelPublish( scope.row.id)" icon="el-icon-edit" >取消发布</el-button>
 					<el-button size="small" @click="edit( scope.row)" icon="el-icon-edit" type="primary">编辑</el-button>
 <!--					<el-button size="small" @click="edit( scope.row)" icon="el-icon-edit">取消发布</el-button>-->
 					<el-button type="danger" size="small" @click="del( scope.row)" icon="el-icon-close">删除</el-button>
@@ -119,10 +127,59 @@
 			}
 		},
 		methods: {
+
+      // 发布
+      publish( id){
+        this.$http.get("/kill/killActivity/publish/"+id)
+            .then(resp => {
+              if (resp.data.success){
+                this.$message({
+                  message: '发布成功',
+                  type: 'success'
+                });
+              }else {
+                this.$message.error(resp.data.message);
+              }
+              this.getTableData();
+        }).catch(resp => {
+          this.$message.error("网络异常，稍后重试");
+        });
+      },
+      // 取消发布
+      cancelPublish( id){
+        this.$http.post('/api/courseKill/cancelPublish', {
+          id: id
+        }).then((res) => {
+          this.$message({
+            message: '取消发布成功',
+            type: 'success'
+          });
+          this.getTableData();
+        });
+      },
+
 			//start 表格相关============================================================================================
 			selsChange: function (sels) {
 				this.sels = sels;
 			},
+      // 日期时间格式化方法
+      formatDateTime(date, type = 'datetime') {
+        if (!date) return '';
+        const d = new Date(date);
+        const year = d.getFullYear();
+        const month = (d.getMonth() + 1).toString().padStart(2, '0');
+        const day = d.getDate().toString().padStart(2, '0');
+
+        const hours = d.getHours().toString().padStart(2, '0');
+        const minutes = d.getMinutes().toString().padStart(2, '0');
+        const seconds = d.getSeconds().toString().padStart(2, '0');
+
+        if (type === 'date') {
+          return `${year}-${month}-${day}`;
+        } else {
+          return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+      },
 			//性别显示转换
 			formatStatus: function (row, column) {
 				return row.publishStatus == 1 ? '已发布' : row.publishStatus == 0 ? '未发布' : '下架';
@@ -158,10 +215,10 @@
 			add: function () {
 				this.addFormVisible = true;
 				for(let p in this.addForm){
-					this.addForm[p] = '';f
+					this.addForm[p] = '';
 				}
-				this.addForm.sex = -1;
-				this.addForm.age = 0;
+				// this.addForm.sex = -1;
+				// this.addForm.age = 0;
 			},
 			//新增
 			addSubmit: function () {
